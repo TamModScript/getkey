@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key System</title>
+    <style>
+        body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #ffffff; font-family: Arial, sans-serif; }
+        .container { text-align: center; padding: 25px; border: 2px solid #e8e8e8; border-radius: 14px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05); background: #ffffff; max-width: 360px; width: 85%; }
+        h2 { color: #222222; margin-bottom: 20px; font-size: 20px; font-weight: bold; text-transform: uppercase; }
+        .key-box { font-size: 24px; font-weight: bold; letter-spacing: 1px; padding: 16px; border: 2px dashed #0088cc; background-color: #f4fafd; color: #0088cc; margin-bottom: 20px; border-radius: 8px; word-break: break-all; }
+        .btn-copy { background-color: #0088cc; color: white; border: none; padding: 14px 20px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; transition: background 0.2s; }
+        .btn-copy:hover { background-color: #006699; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Key Của Bạn</h2>
+    <div class="key-box" id="keyDisplay">...</div>
+    <button class="btn-copy" onclick="copyAndRedirect()">Sao chép Key</button>
+</div>
+
+<script>
+    function getDynamicKey() {
+        const now = new Date();
+        const y = now.getUTCFullYear();
+        const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(now.getUTCDate()).padStart(2, '0');
+        const h = String(now.getUTCHours()).padStart(2, '0');
+        const minBlock = Math.floor(now.getUTCMinutes() / 10); // Cứ 10 phút đổi thuật toán băm 1 lần
+        const dateStr = "" + y + m + d + h + minBlock;
+
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        let key = "";
+        
+        for (let i = 0; i < 9; i++) {
+            let hash = 0;
+            for (let j = 0; j < dateStr.length; j++) {
+                hash = (hash * 31 + dateStr.charCodeAt(j) + i) % 100000;
+            }
+            let idx = hash % chars.length;
+            key += chars.charAt(idx);
+        }
+        return key;
+    }
+
+    const currentKey = getDynamicKey();
+    document.getElementById("keyDisplay").innerText = currentKey;
+
+    function copyAndRedirect() {
+        const textArea = document.createElement("textarea");
+        textArea.value = currentKey;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(textArea);
+        window.location.href = "https://t.me/tamnguyenmod";
+    }
+</script>
+</body>
+</html>
